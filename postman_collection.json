@@ -1,0 +1,35 @@
+{
+  "info": {
+    "name": "Hackathon API",
+    "_postman_id": "f6c2d5b2-1234-4f1a-b0c2-000000000000",
+    "description": "Коллекция для тестирования /api/v1/requests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Создать заявку",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Иванов Иван Иванович\",\n  \"email\": \"ivanov@example.com\",\n  \"phone\": \"+7 (999) 111-22-33\",\n  \"company\": \"ООО Ромашка\",\n  \"comment\": \"Описание проекта\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/v1/requests",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "v1", "requests"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
+
