@@ -9,18 +9,16 @@ from app.core.config import settings
 
 def wait_for_database(max_attempts=30, delay=2):
     """Ждет готовности базы данных."""
-    print("Waiting for database to be ready...")
-    # Отладочный вывод (скрываем пароль для безопасности)
+    print("Waiting for database to be ready...", flush=True)
     db_url_display = settings.database_url
     if '@' in db_url_display:
-        # Скрываем пароль в выводе
         parts = db_url_display.split('@')
         if len(parts) == 2:
             user_pass = parts[0].split('://')[-1]
             if ':' in user_pass:
                 user = user_pass.split(':')[0]
                 db_url_display = db_url_display.replace(user_pass, f"{user}:***")
-    print(f"Database URL: {db_url_display}")
+    print(f"Database URL: {db_url_display}", flush=True)
     
     for attempt in range(1, max_attempts + 1):
         try:
@@ -30,38 +28,40 @@ def wait_for_database(max_attempts=30, delay=2):
             )
             with engine.connect() as conn:
                 conn.execute(text('SELECT 1'))
-            print("✓ Database is ready!")
+            print("✓ Database is ready!", flush=True)
             return True
         except Exception as e:
             if attempt == max_attempts:
-                print(f"✗ Failed to connect to database after {max_attempts} attempts: {e}")
+                print(f"✗ Failed to connect to database after {max_attempts} attempts: {e}", flush=True)
                 return False
-            print(f"Attempt {attempt}/{max_attempts}: Database not ready yet, retrying in {delay}s...")
+            print(f"Attempt {attempt}/{max_attempts}: Database not ready yet, retrying in {delay}s...", flush=True)
             time.sleep(delay)
     
     return False
 
 def run_migrations():
     """Запускает миграции Alembic."""
-    print("Running database migrations...")
+    print("Running database migrations...", flush=True)
     result = subprocess.run(['alembic', 'upgrade', 'head'], check=False)
     if result.returncode != 0:
-        print("✗ Failed to run migrations")
+        print("✗ Failed to run migrations", flush=True)
         sys.exit(1)
-    print("✓ Migrations completed")
+    print("✓ Migrations completed", flush=True)
 
 def start_server():
     """Запускает uvicorn сервер."""
     port = os.environ.get('PORT', '8000')
-    print(f"Starting uvicorn server on port {port}...")
-    print(f"Application will be available at: http://0.0.0.0:{port}")
-    print(f"API endpoint: http://0.0.0.0:{port}/api/v1/requests")
-    print(f"Docs: http://0.0.0.0:{port}/docs")
+    print(f"Starting uvicorn server on port {port}...", flush=True)
+    print(f"Application will be available at: http://0.0.0.0:{port}", flush=True)
+    print(f"API endpoint: http://0.0.0.0:{port}/api/v1/requests", flush=True)
+    print(f"Docs: http://0.0.0.0:{port}/docs", flush=True)
+    print(f"OpenAPI: http://0.0.0.0:{port}/openapi.json", flush=True)
     os.execvp('uvicorn', [
         'uvicorn',
         'app.main:app',
         '--host', '0.0.0.0',
-        '--port', port
+        '--port', port,
+        '--log-level', 'info'
     ])
 
 if __name__ == '__main__':
@@ -92,7 +92,7 @@ if __name__ == '__main__':
         print("Current DATABASE_URL:", db_url_env[:50] + "..." if len(db_url_env) > 50 else db_url_env)
         sys.exit(1)
     
-    print(f"✓ DATABASE_URL is set (length: {len(db_url_env)} chars)")
+    print(f"✓ DATABASE_URL is set (length: {len(db_url_env)} chars)", flush=True)
     
     if not wait_for_database():
         print("\n❌ Failed to connect to database. Please check:")
